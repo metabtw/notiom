@@ -34,8 +34,8 @@ export default function App() {
 
   if (!isLoaded) {
     return (
-      <div className="flex h-screen w-full items-center justify-center bg-white">
-        <div className="animate-pulse text-gray-400">Yükleniyor...</div>
+      <div className="flex h-screen w-full items-center justify-center bg-white dark:bg-gray-950">
+        <div className="animate-pulse text-gray-400 dark:text-gray-500">Yükleniyor...</div>
       </div>
     );
   }

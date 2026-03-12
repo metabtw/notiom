@@ -20,10 +20,13 @@ import { cn } from '../../lib/utils';
 
 export function Sidebar() {
   const { sidebarOpen, toggleSidebar, activeView, setActiveView, activeNoteId, setActiveNoteId, theme, toggleTheme } = useAppStore();
-  const { folders, notes, addFolder, updateFolder, deleteFolder, addNote, deleteNote } = useDataStore();
+  const { folders, notes, addFolder, updateFolder, deleteFolder, addNote, updateNote, deleteNote } = useDataStore();
 
   const [editingFolderId, setEditingFolderId] = useState<string | null>(null);
   const [editingFolderName, setEditingFolderName] = useState('');
+  
+  const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
+  const [editingNoteTitle, setEditingNoteTitle] = useState('');
 
   const navItems = [
     { id: 'kanban', label: 'Kanban', icon: KanbanSquare },
@@ -58,6 +61,19 @@ export function Sidebar() {
   const handleAddNote = (folderId: string | null) => {
     const newNoteId = addNote(folderId);
     setActiveNoteId(newNoteId);
+  };
+
+  const handleEditNoteStart = (e: React.MouseEvent, id: string, currentTitle: string) => {
+    e.stopPropagation();
+    setEditingNoteId(id);
+    setEditingNoteTitle(currentTitle || 'İsimsiz Not');
+  };
+
+  const handleEditNoteSave = (id: string) => {
+    if (editingNoteTitle.trim()) {
+      updateNote(id, { title: editingNoteTitle.trim() });
+    }
+    setEditingNoteId(null);
   };
 
   const handleDeleteNote = (e: React.MouseEvent, id: string) => {
@@ -141,7 +157,7 @@ export function Sidebar() {
                       onBlur={() => handleEditFolderSave(folder.id)}
                       onKeyDown={(e) => e.key === 'Enter' && handleEditFolderSave(folder.id)}
                       autoFocus
-                      className="flex-1 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded px-1 text-sm outline-none w-full"
+                      className="flex-1 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded px-1 text-sm outline-none w-full text-gray-900 dark:text-gray-100"
                     />
                   ) : (
                     <span className="truncate">{folder.name}</span>
@@ -185,14 +201,36 @@ export function Sidebar() {
                         : "text-gray-500 dark:text-gray-400 hover:bg-black/5 dark:hover:bg-white/5 hover:text-gray-900 dark:hover:text-gray-100"
                     )}
                   >
-                    <span className="truncate flex-1">{note.title || 'İsimsiz Not'}</span>
-                    <button 
-                      onClick={(e) => handleDeleteNote(e, note.id)}
-                      className="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-red-500 p-0.5 flex-shrink-0 ml-2"
-                      title="Notu Sil"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    {editingNoteId === note.id ? (
+                      <input
+                        type="text"
+                        value={editingNoteTitle}
+                        onChange={(e) => setEditingNoteTitle(e.target.value)}
+                        onBlur={() => handleEditNoteSave(note.id)}
+                        onKeyDown={(e) => e.key === 'Enter' && handleEditNoteSave(note.id)}
+                        onClick={(e) => e.stopPropagation()}
+                        autoFocus
+                        className="flex-1 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded px-1 text-sm outline-none w-full min-w-0 text-gray-900 dark:text-gray-100"
+                      />
+                    ) : (
+                      <span className="truncate flex-1">{note.title || 'İsimsiz Not'}</span>
+                    )}
+                    <div className="opacity-0 group-hover:opacity-100 flex items-center gap-1 flex-shrink-0 ml-2">
+                      <button 
+                        onClick={(e) => handleEditNoteStart(e, note.id, note.title)}
+                        className="text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 p-0.5"
+                        title="Notu Düzenle"
+                      >
+                        <Edit2 className="w-3.5 h-3.5" />
+                      </button>
+                      <button 
+                        onClick={(e) => handleDeleteNote(e, note.id)}
+                        className="text-gray-400 hover:text-red-500 p-0.5"
+                        title="Notu Sil"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -217,14 +255,36 @@ export function Sidebar() {
                         : "text-gray-500 dark:text-gray-400 hover:bg-black/5 dark:hover:bg-white/5 hover:text-gray-900 dark:hover:text-gray-100"
                     )}
                   >
-                    <span className="truncate flex-1">{note.title || 'İsimsiz Not'}</span>
-                    <button 
-                      onClick={(e) => handleDeleteNote(e, note.id)}
-                      className="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-red-500 p-0.5 flex-shrink-0 ml-2"
-                      title="Notu Sil"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    {editingNoteId === note.id ? (
+                      <input
+                        type="text"
+                        value={editingNoteTitle}
+                        onChange={(e) => setEditingNoteTitle(e.target.value)}
+                        onBlur={() => handleEditNoteSave(note.id)}
+                        onKeyDown={(e) => e.key === 'Enter' && handleEditNoteSave(note.id)}
+                        onClick={(e) => e.stopPropagation()}
+                        autoFocus
+                        className="flex-1 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded px-1 text-sm outline-none w-full min-w-0 text-gray-900 dark:text-gray-100"
+                      />
+                    ) : (
+                      <span className="truncate flex-1">{note.title || 'İsimsiz Not'}</span>
+                    )}
+                    <div className="opacity-0 group-hover:opacity-100 flex items-center gap-1 flex-shrink-0 ml-2">
+                      <button 
+                        onClick={(e) => handleEditNoteStart(e, note.id, note.title)}
+                        className="text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 p-0.5"
+                        title="Notu Düzenle"
+                      >
+                        <Edit2 className="w-3.5 h-3.5" />
+                      </button>
+                      <button 
+                        onClick={(e) => handleDeleteNote(e, note.id)}
+                        className="text-gray-400 hover:text-red-500 p-0.5"
+                        title="Notu Sil"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>

@@ -31,12 +31,12 @@ export function TaskList() {
     const note = task.noteId ? notes.find(n => n.id === task.noteId) : null;
 
     return (
-      <div className="group flex items-center gap-3 py-3 px-2 hover:bg-gray-50/80 rounded-lg transition-colors border-b border-gray-100 last:border-0">
+      <div className="group flex items-center gap-3 py-3 px-2 hover:bg-gray-50/80 dark:hover:bg-gray-800/50 rounded-lg transition-colors border-b border-gray-100 dark:border-gray-800 last:border-0">
         <button 
           onClick={() => toggleTaskStatus(task)}
           className={cn(
             "flex-shrink-0 transition-colors",
-            task.status === 'done' ? "text-emerald-500 hover:text-emerald-600" : "text-gray-300 hover:text-gray-400"
+            task.status === 'done' ? "text-emerald-500 hover:text-emerald-600" : "text-gray-300 dark:text-gray-600 hover:text-gray-400 dark:hover:text-gray-500"
           )}
         >
           {task.status === 'done' ? (
@@ -49,17 +49,17 @@ export function TaskList() {
         <div className="flex-1 min-w-0">
           <p className={cn(
             "text-sm font-medium truncate transition-all duration-200",
-            task.status === 'done' ? "text-gray-400 line-through" : "text-gray-700"
+            task.status === 'done' ? "text-gray-400 dark:text-gray-500 line-through" : "text-gray-700 dark:text-gray-200"
           )}>
             {task.title}
           </p>
           <div className="flex items-center gap-3 mt-1">
-            <div className="flex items-center gap-1 text-[11px] text-gray-400">
+            <div className="flex items-center gap-1 text-[11px] text-gray-400 dark:text-gray-500">
               <Calendar className="w-3 h-3" />
               {new Date(task.createdAt).toLocaleDateString('tr-TR', { month: 'short', day: 'numeric' })}
             </div>
             {task.status === 'in-progress' && (
-              <div className="flex items-center gap-1 text-[11px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded-sm font-medium">
+              <div className="flex items-center gap-1 text-[11px] text-amber-600 dark:text-amber-500 bg-amber-50 dark:bg-amber-500/10 px-1.5 py-0.5 rounded-sm font-medium">
                 <Clock className="w-3 h-3" />
                 Devam Ediyor
               </div>
@@ -67,7 +67,7 @@ export function TaskList() {
             {note && (
               <button 
                 onClick={() => setActiveNoteId(note.id)}
-                className="flex items-center gap-1 text-[11px] text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-1.5 py-0.5 rounded-sm font-medium transition-colors cursor-pointer"
+                className="flex items-center gap-1 text-[11px] text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-500/10 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 px-1.5 py-0.5 rounded-sm font-medium transition-colors cursor-pointer"
                 title="Nota Git"
               >
                 <FileText className="w-3 h-3" />
@@ -79,7 +79,7 @@ export function TaskList() {
 
         <button 
           onClick={() => deleteTask(task.id)}
-          className="opacity-0 group-hover:opacity-100 p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-md transition-all"
+          className="opacity-0 group-hover:opacity-100 p-1.5 text-gray-400 dark:text-gray-500 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-md transition-all"
           title="Görevi Sil"
         >
           <Trash2 className="w-4 h-4" />
