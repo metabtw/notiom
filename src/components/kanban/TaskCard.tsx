@@ -19,20 +19,21 @@ export function TaskCard({ task }: { task: Task }) {
     <div
       ref={setNodeRef}
       style={style}
-      className="group relative bg-white p-3 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow flex items-start gap-2"
+      className="group relative bg-white dark:bg-gray-800 p-3 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-shadow flex items-start gap-2"
     >
-      <div {...attributes} {...listeners} className="mt-0.5 text-gray-400 hover:text-gray-600 cursor-grab active:cursor-grabbing outline-none">
+      <div {...attributes} {...listeners} className="mt-0.5 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 cursor-grab active:cursor-grabbing outline-none">
         <GripVertical className="w-4 h-4" />
       </div>
       <div className="flex-1">
-        <p className="text-sm text-gray-700 font-medium leading-snug">{task.title}</p>
+        <p className="text-sm text-gray-700 dark:text-gray-200 font-medium leading-snug">{task.title}</p>
       </div>
       <button 
         onClick={() => deleteTask(task.id)}
-        className="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-red-500 transition-opacity p-1"
+        className="opacity-0 group-hover:opacity-100 text-gray-400 dark:text-gray-500 hover:text-red-500 dark:hover:text-red-400 transition-opacity p-1"
       >
         <Trash2 className="w-3.5 h-3.5" />
       </button>
     </div>
   );
 }
+

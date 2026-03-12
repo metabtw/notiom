@@ -54,12 +54,12 @@ export function KanbanBoard() {
     <div className="h-full flex flex-col">
       <div className="flex justify-between items-center mb-8">
         <div>
-          <h1 className="text-3xl font-semibold text-gray-900 tracking-tight">Kanban Board</h1>
-          <p className="text-gray-500 mt-1">Görevlerinizi sürükleyip bırakarak yönetin.</p>
+          <h1 className="text-3xl font-semibold text-gray-900 dark:text-gray-100 tracking-tight">Kanban Board</h1>
+          <p className="text-gray-500 dark:text-gray-400 mt-1">Görevlerinizi sürükleyip bırakarak yönetin.</p>
         </div>
         <button 
           onClick={handleAddTask}
-          className="flex items-center gap-2 px-4 py-2 bg-gray-900 text-white rounded-md hover:bg-gray-800 transition-colors text-sm font-medium shadow-sm"
+          className="flex items-center gap-2 px-4 py-2 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-md hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors text-sm font-medium shadow-sm"
         >
           <Plus className="w-4 h-4" />
           Yeni Görev

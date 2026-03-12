@@ -23,6 +23,7 @@ export type Task = {
   title: string;
   status: TaskStatus;
   createdAt: number;
+  noteId?: string;
 };
 
 export interface DataState {
@@ -34,6 +35,8 @@ export interface DataState {
   // Actions
   loadData: () => Promise<void>;
   addFolder: (name: string, icon?: string) => void;
+  updateFolder: (id: string, updates: Partial<Folder>) => void;
+  deleteFolder: (id: string) => void;
   addNote: (folderId: string | null, title?: string) => string;
   updateNote: (id: string, updates: Partial<Note>) => void;
   deleteNote: (id: string) => void;
@@ -41,6 +44,7 @@ export interface DataState {
   addTask: (title: string, status?: TaskStatus) => void;
   updateTaskStatus: (id: string, status: TaskStatus) => void;
   deleteTask: (id: string) => void;
+  syncTasksFromNote: (noteId: string, editorTasks: { id: string, title: string, status: TaskStatus }[]) => void;
 }
 
 export const useDataStore = create<DataState>((set, get) => ({
@@ -84,6 +88,20 @@ export const useDataStore = create<DataState>((set, get) => ({
     saveToLocalDisk({ folders: newFolders, notes: get().notes, tasks: get().tasks });
   },
 
+  updateFolder: (id, updates) => {
+    const newFolders = get().folders.map(f => f.id === id ? { ...f, ...updates } : f);
+    set({ folders: newFolders });
+    saveToLocalDisk({ folders: newFolders, notes: get().notes, tasks: get().tasks });
+  },
+
+  deleteFolder: (id) => {
+    const newFolders = get().folders.filter(f => f.id !== id);
+    // Klasör silindiğinde içindeki notları "Klasörsüz" (null) duruma getir
+    const newNotes = get().notes.map(n => n.folderId === id ? { ...n, folderId: null } : n);
+    set({ folders: newFolders, notes: newNotes });
+    saveToLocalDisk({ folders: newFolders, notes: newNotes, tasks: get().tasks });
+  },
+
   addNote: (folderId, title = 'Yeni Not') => {
     const newNoteId = uuidv4();
     const newNotes = [...get().notes, { id: newNoteId, folderId, title, content: '', updatedAt: Date.now() }];
@@ -120,6 +138,25 @@ export const useDataStore = create<DataState>((set, get) => ({
     const newTasks = get().tasks.filter(task => task.id !== id);
     set({ tasks: newTasks });
     saveToLocalDisk({ folders: get().folders, notes: get().notes, tasks: newTasks });
+  },
+
+  syncTasksFromNote: (noteId, editorTasks) => {
+    const state = get();
+    // Bu nota ait olmayan diğer tüm görevleri tut
+    const otherTasks = state.tasks.filter(t => t.noteId !== noteId);
+    
+    // Editörden gelen görevleri işle (Varsa güncelle, yoksa yeni oluştur)
+    const newTasks = editorTasks.map(et => {
+      const existing = state.tasks.find(t => t.id === et.id);
+      if (existing) {
+        return { ...existing, title: et.title, status: et.status };
+      }
+      return { id: et.id, title: et.title, status: et.status, createdAt: Date.now(), noteId };
+    });
+    
+    const updatedTasks = [...otherTasks, ...newTasks];
+    set({ tasks: updatedTasks });
+    saveToLocalDisk({ folders: state.folders, notes: state.notes, tasks: updatedTasks });
   }
 }));
 

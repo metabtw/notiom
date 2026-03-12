@@ -9,10 +9,11 @@ import { useAppStore } from './store/useAppStore';
 import { useDataStore } from './store/useDataStore';
 import { NoteEditor } from './components/editor/NoteEditor';
 import { KanbanBoard } from './components/kanban/KanbanBoard';
+import { TaskList } from './components/tasks/TaskList';
 import { initFileSystem } from './lib/fs';
 
 export default function App() {
-  const { activeView, activeNoteId } = useAppStore();
+  const { activeView, activeNoteId, theme } = useAppStore();
   const { loadData, isLoaded } = useDataStore();
 
   useEffect(() => {
@@ -22,6 +23,14 @@ export default function App() {
     };
     init();
   }, [loadData]);
+
+  useEffect(() => {
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, [theme]);
 
   if (!isLoaded) {
     return (
@@ -43,18 +52,13 @@ export default function App() {
         )}
 
         {activeView === 'tasks' && (
-          <div className="space-y-4">
-            <h1 className="text-4xl font-semibold tracking-tight text-gray-900">Görevlerim</h1>
-            <p className="text-gray-500 text-lg">Tüm notlarınızdaki görevlerin merkezi görünümü.</p>
-            <div className="h-64 mt-8 rounded-xl border border-dashed border-gray-300 flex items-center justify-center text-gray-400 bg-gray-50/50">
-              Görev listesi buraya gelecek...
-            </div>
-          </div>
+          <TaskList />
         )}
       </div>
     </AppLayout>
   );
 }
+
 
 
 
