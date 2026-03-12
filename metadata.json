@@ -1,0 +1,5 @@
+{
+  "name": "BlockNote App",
+  "description": "A local-first, block-based note-taking and task management application inspired by Notion and Anytype.",
+  "requestFramePermissions": []
+}
