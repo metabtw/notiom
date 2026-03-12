@@ -7,19 +7,31 @@ import {
   ChevronLeft, 
   ChevronRight,
   PlusCircle,
-  Search
+  Search,
+  Plus
 } from 'lucide-react';
 import { useAppStore } from '../../store/useAppStore';
+import { useDataStore } from '../../store/useDataStore';
 import { cn } from '../../lib/utils';
 
 export function Sidebar() {
-  const { sidebarOpen, toggleSidebar, activeView, setActiveView } = useAppStore();
+  const { sidebarOpen, toggleSidebar, activeView, setActiveView, activeNoteId, setActiveNoteId } = useAppStore();
+  const { folders, notes, addFolder, addNote } = useDataStore();
 
   const navItems = [
-    { id: 'notes', label: 'Notlar', icon: FileText },
     { id: 'kanban', label: 'Kanban', icon: KanbanSquare },
     { id: 'tasks', label: 'Görevlerim', icon: CheckSquare },
   ] as const;
+
+  const handleAddFolder = () => {
+    const name = window.prompt('Yeni klasör adı:');
+    if (name) addFolder(name);
+  };
+
+  const handleAddNote = (folderId: string | null) => {
+    const newNoteId = addNote(folderId);
+    setActiveNoteId(newNoteId);
+  };
 
   return (
     <aside 
@@ -48,7 +60,7 @@ export function Sidebar() {
       </div>
 
       {/* Navigation */}
-      <div className="flex-1 px-3 space-y-0.5">
+      <div className="flex-1 px-3 space-y-0.5 overflow-y-auto">
         <div className="text-xs font-medium text-gray-400 px-2 py-2 uppercase tracking-wider">
           Görünümler
         </div>
@@ -74,18 +86,47 @@ export function Sidebar() {
 
         <div className="mt-6 text-xs font-medium text-gray-400 px-2 py-2 uppercase tracking-wider flex items-center justify-between group">
           <span>Klasörler</span>
-          <button className="opacity-0 group-hover:opacity-100 transition-opacity hover:text-gray-900">
+          <button onClick={handleAddFolder} className="opacity-0 group-hover:opacity-100 transition-opacity hover:text-gray-900">
             <PlusCircle className="w-3.5 h-3.5" />
           </button>
         </div>
-        {/* Placeholder for folders */}
-        <div className="px-2 py-1.5 text-sm text-gray-500 flex items-center gap-2 hover:bg-black/5 rounded-md cursor-pointer">
-          <span className="w-4 h-4 flex items-center justify-center text-xs">📄</span>
-          Kişisel Notlar
-        </div>
-        <div className="px-2 py-1.5 text-sm text-gray-500 flex items-center gap-2 hover:bg-black/5 rounded-md cursor-pointer">
-          <span className="w-4 h-4 flex items-center justify-center text-xs">💼</span>
-          İş Projeleri
+        
+        {/* Folders & Notes */}
+        <div className="space-y-1">
+          {folders.map(folder => (
+            <div key={folder.id} className="space-y-0.5">
+              <div className="px-2 py-1.5 text-sm text-gray-700 font-medium flex items-center justify-between group hover:bg-black/5 rounded-md cursor-pointer">
+                <div className="flex items-center gap-2">
+                  <span className="w-4 h-4 flex items-center justify-center text-xs">{folder.icon}</span>
+                  {folder.name}
+                </div>
+                <button 
+                  onClick={(e) => { e.stopPropagation(); handleAddNote(folder.id); }}
+                  className="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-gray-900"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              
+              {/* Notes in folder */}
+              <div className="pl-6 space-y-0.5">
+                {notes.filter(n => n.folderId === folder.id).map(note => (
+                  <button
+                    key={note.id}
+                    onClick={() => setActiveNoteId(note.id)}
+                    className={cn(
+                      "w-full text-left px-2 py-1 text-sm rounded-md truncate transition-colors",
+                      activeView === 'notes' && activeNoteId === note.id
+                        ? "bg-black/5 text-gray-900 font-medium"
+                        : "text-gray-500 hover:bg-black/5 hover:text-gray-900"
+                    )}
+                  >
+                    {note.title || 'İsimsiz Not'}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 
