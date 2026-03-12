@@ -1,0 +1,117 @@
+{
+  "entities": {
+    "Folder": {
+      "title": "Folder",
+      "description": "A folder to organize notes",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The unique identifier of the folder"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the folder"
+        },
+        "icon": {
+          "type": "string",
+          "description": "The icon of the folder"
+        },
+        "userId": {
+          "type": "string",
+          "description": "The ID of the user who owns the folder"
+        }
+      },
+      "required": ["id", "name", "icon", "userId"]
+    },
+    "Note": {
+      "title": "Note",
+      "description": "A note containing text and tasks",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The unique identifier of the note"
+        },
+        "folderId": {
+          "type": "string",
+          "description": "The ID of the folder this note belongs to, or null"
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the note"
+        },
+        "content": {
+          "type": "string",
+          "description": "JSON stringified BlockNote content"
+        },
+        "updatedAt": {
+          "type": "number",
+          "description": "Timestamp of the last update"
+        },
+        "userId": {
+          "type": "string",
+          "description": "The ID of the user who owns the note"
+        }
+      },
+      "required": ["id", "title", "content", "updatedAt", "userId"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "A task that can be tracked in Kanban",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The unique identifier of the task"
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the task"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["todo", "in-progress", "done"],
+          "description": "The status of the task"
+        },
+        "createdAt": {
+          "type": "number",
+          "description": "Timestamp of creation"
+        },
+        "dueDate": {
+          "type": "number",
+          "description": "Timestamp of due date"
+        },
+        "noteId": {
+          "type": "string",
+          "description": "The ID of the note this task was extracted from, if any"
+        },
+        "userId": {
+          "type": "string",
+          "description": "The ID of the user who owns the task"
+        }
+      },
+      "required": ["id", "title", "status", "createdAt", "userId"]
+    }
+  },
+  "firestore": {
+    "/folders/{folderId}": {
+      "schema": {
+        "$ref": "#/entities/Folder"
+      },
+      "description": "Stores user folders"
+    },
+    "/notes/{noteId}": {
+      "schema": {
+        "$ref": "#/entities/Note"
+      },
+      "description": "Stores user notes"
+    },
+    "/tasks/{taskId}": {
+      "schema": {
+        "$ref": "#/entities/Task"
+      },
+      "description": "Stores user tasks"
+    }
+  }
+}

@@ -4,6 +4,12 @@ import { DataState } from '../store/useDataStore';
 const DATA_FILE = 'blocknote_data.json';
 
 // Tauri ortamında olup olmadığımızı kontrol eden yardımcı fonksiyon
+declare global {
+  interface Window {
+    __TAURI__: any;
+  }
+}
+
 export const isTauri = () => {
   return typeof window !== 'undefined' && window.__TAURI__ !== undefined;
 };

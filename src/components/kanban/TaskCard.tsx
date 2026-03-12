@@ -2,7 +2,9 @@ import React from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Task, useDataStore } from '../../store/useDataStore';
-import { GripVertical, Trash2 } from 'lucide-react';
+import { GripVertical, Trash2, Calendar } from 'lucide-react';
+import { format } from 'date-fns';
+import { tr } from 'date-fns/locale';
 
 export function TaskCard({ task }: { task: Task }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: task.id });
@@ -26,6 +28,12 @@ export function TaskCard({ task }: { task: Task }) {
       </div>
       <div className="flex-1">
         <p className="text-sm text-gray-700 dark:text-gray-200 font-medium leading-snug">{task.title}</p>
+        {task.dueDate && (
+          <div className="flex items-center gap-1 mt-2 text-xs text-gray-500 dark:text-gray-400">
+            <Calendar className="w-3 h-3" />
+            <span>{format(task.dueDate, 'd MMM yyyy HH:mm', { locale: tr })}</span>
+          </div>
+        )}
       </div>
       <button 
         onClick={() => deleteTask(task.id)}

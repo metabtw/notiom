@@ -3,17 +3,27 @@ import { useDataStore, TaskStatus, Task } from '../../store/useDataStore';
 import { CheckCircle2, Circle, Clock, Plus, Trash2, Calendar, FileText } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useAppStore } from '../../store/useAppStore';
+import { Modal } from '../ui/Modal';
+import { format } from 'date-fns';
+import { tr } from 'date-fns/locale';
 
 export function TaskList() {
   const { tasks, notes, updateTaskStatus, deleteTask, addTask } = useDataStore();
   const { setActiveNoteId } = useAppStore();
+  const [isAddTaskModalOpen, setIsAddTaskModalOpen] = useState(false);
   const [newTaskTitle, setNewTaskTitle] = useState('');
+  const [newTaskDueDate, setNewTaskDueDate] = useState('');
 
-  const handleAddTask = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleAddTask = () => {
     if (newTaskTitle.trim()) {
-      addTask(newTaskTitle.trim(), 'todo');
+      addTask(
+        newTaskTitle.trim(), 
+        'todo', 
+        newTaskDueDate ? new Date(newTaskDueDate).getTime() : undefined
+      );
       setNewTaskTitle('');
+      setNewTaskDueDate('');
+      setIsAddTaskModalOpen(false);
     }
   };
 
@@ -54,6 +64,12 @@ export function TaskList() {
             {task.title}
           </p>
           <div className="flex items-center gap-3 mt-1">
+            {task.dueDate && (
+              <div className="flex items-center gap-1 text-[11px] text-orange-500 dark:text-orange-400 font-medium">
+                <Clock className="w-3 h-3" />
+                {format(task.dueDate, 'd MMM yyyy HH:mm', { locale: tr })}
+              </div>
+            )}
             <div className="flex items-center gap-1 text-[11px] text-gray-400 dark:text-gray-500">
               <Calendar className="w-3 h-3" />
               {new Date(task.createdAt).toLocaleDateString('tr-TR', { month: 'short', day: 'numeric' })}
@@ -90,26 +106,21 @@ export function TaskList() {
 
   return (
     <div className="max-w-3xl mx-auto pb-20">
-      <div className="mb-10">
-        <h1 className="text-3xl font-semibold text-gray-900 dark:text-gray-100 tracking-tight">Görevlerim</h1>
-        <p className="text-gray-500 dark:text-gray-400 mt-2 text-sm">
-          Tüm görevlerinizi tek bir yerden yönetin. Kanban panosu ile senkronize çalışır.
-        </p>
-      </div>
-
-      {/* Yeni Görev Ekleme Formu */}
-      <form onSubmit={handleAddTask} className="mb-10 relative">
-        <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
-          <Plus className="w-5 h-5 text-gray-400 dark:text-gray-500" />
+      <div className="mb-10 flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-semibold text-gray-900 dark:text-gray-100 tracking-tight">Görevlerim</h1>
+          <p className="text-gray-500 dark:text-gray-400 mt-2 text-sm">
+            Tüm görevlerinizi tek bir yerden yönetin. Kanban panosu ile senkronize çalışır.
+          </p>
         </div>
-        <input
-          type="text"
-          value={newTaskTitle}
-          onChange={(e) => setNewTaskTitle(e.target.value)}
-          placeholder="Yeni bir görev ekle... (Enter'a bas)"
-          className="w-full pl-10 pr-4 py-3 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10 dark:focus:ring-white/10 focus:border-gray-300 dark:focus:border-gray-700 transition-all placeholder:text-gray-400 dark:placeholder:text-gray-500 text-gray-900 dark:text-gray-100"
-        />
-      </form>
+        <button 
+          onClick={() => setIsAddTaskModalOpen(true)}
+          className="flex items-center gap-2 px-4 py-2 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-xl hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors shadow-sm font-medium"
+        >
+          <Plus className="w-4 h-4" />
+          Yeni Görev
+        </button>
+      </div>
 
       <div className="space-y-10">
         {/* Devam Edenler */}
@@ -153,8 +164,58 @@ export function TaskList() {
           </section>
         )}
       </div>
+
+      <Modal
+        isOpen={isAddTaskModalOpen}
+        onClose={() => setIsAddTaskModalOpen(false)}
+        title="Yeni Görev"
+      >
+        <div className="flex flex-col gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              Görev Adı
+            </label>
+            <input
+              type="text"
+              value={newTaskTitle}
+              onChange={(e) => setNewTaskTitle(e.target.value)}
+              placeholder="Görev adı..."
+              className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 dark:focus:ring-gray-100 text-gray-900 dark:text-gray-100"
+              autoFocus
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') handleAddTask();
+              }}
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              Bitiş Tarihi ve Saati (İsteğe Bağlı)
+            </label>
+            <input
+              type="datetime-local"
+              value={newTaskDueDate}
+              onChange={(e) => setNewTaskDueDate(e.target.value)}
+              className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 dark:focus:ring-gray-100 text-gray-900 dark:text-gray-100"
+            />
+          </div>
+          <div className="flex justify-end gap-2 mt-2">
+            <button
+              onClick={() => setIsAddTaskModalOpen(false)}
+              className="px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
+            >
+              İptal
+            </button>
+            <button
+              onClick={handleAddTask}
+              disabled={!newTaskTitle.trim()}
+              className="px-4 py-2 text-sm font-medium bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-lg hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Ekle
+            </button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
-
 }
 

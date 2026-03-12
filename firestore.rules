@@ -1,0 +1,119 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: folders
+    // Document ID: {folderId}
+    // Fields:
+    //   - name: string (required, max 100 chars)
+    //   - icon: string (required, max 10 chars)
+    //   - userId: string (required, immutable)
+    //
+    // Collection: notes
+    // Document ID: {noteId}
+    // Fields:
+    //   - folderId: string (optional, max 100 chars)
+    //   - title: string (required, max 200 chars)
+    //   - content: string (required, max 1000000 chars)
+    //   - updatedAt: number (required)
+    //   - userId: string (required, immutable)
+    //
+    // Collection: tasks
+    // Document ID: {taskId}
+    // Fields:
+    //   - title: string (required, max 500 chars)
+    //   - status: string (required, 'todo', 'in-progress', 'done')
+    //   - createdAt: number (required)
+    //   - dueDate: number (optional)
+    //   - noteId: string (optional, max 100 chars)
+    //   - userId: string (required, immutable)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.userId;
+    }
+
+    function uidUnchanged() {
+      return !('userId' in request.resource.data) || request.resource.data.userId == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('userId' in request.resource.data) || request.resource.data.userId == resource.data.userId;
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+    function isValidFolder(data) {
+      return hasOnlyAllowedFields(['id', 'name', 'icon', 'userId']) &&
+             data.id is string &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+             data.icon is string && data.icon.size() > 0 && data.icon.size() <= 10 &&
+             data.userId is string;
+    }
+
+    function isValidNote(data) {
+      return hasOnlyAllowedFields(['id', 'folderId', 'title', 'content', 'updatedAt', 'userId']) &&
+             data.id is string &&
+             (!('folderId' in data) || data.folderId == null || (data.folderId is string && data.folderId.size() <= 100)) &&
+             data.title is string && data.title.size() <= 200 &&
+             data.content is string && data.content.size() <= 1000000 &&
+             data.updatedAt is number &&
+             data.userId is string;
+    }
+
+    function isValidTask(data) {
+      return hasOnlyAllowedFields(['id', 'title', 'status', 'createdAt', 'dueDate', 'noteId', 'userId']) &&
+             data.id is string &&
+             data.title is string && data.title.size() > 0 && data.title.size() <= 500 &&
+             data.status in ['todo', 'in-progress', 'done'] &&
+             data.createdAt is number &&
+             (!('dueDate' in data) || data.dueDate == null || data.dueDate is number) &&
+             (!('noteId' in data) || data.noteId == null || (data.noteId is string && data.noteId.size() <= 100)) &&
+             data.userId is string;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+    match /folders/{folderId} {
+      allow read: if isDocOwner();
+      allow create: if isAuthenticated() && isValidFolder(request.resource.data) && uidUnchanged();
+      allow update: if isDocOwner() && isValidFolder(request.resource.data) && uidNotModified();
+      allow delete: if isDocOwner();
+    }
+
+    match /notes/{noteId} {
+      allow read: if isDocOwner();
+      allow create: if isAuthenticated() && isValidNote(request.resource.data) && uidUnchanged();
+      allow update: if isDocOwner() && isValidNote(request.resource.data) && uidNotModified();
+      allow delete: if isDocOwner();
+    }
+
+    match /tasks/{taskId} {
+      allow read: if isDocOwner();
+      allow create: if isAuthenticated() && isValidTask(request.resource.data) && uidUnchanged();
+      allow update: if isDocOwner() && isValidTask(request.resource.data) && uidNotModified();
+      allow delete: if isDocOwner();
+    }
+  }
+}

@@ -12,11 +12,14 @@ import {
   Trash2,
   Edit2,
   Moon,
-  Sun
+  Sun,
+  LogOut
 } from 'lucide-react';
 import { useAppStore } from '../../store/useAppStore';
 import { useDataStore } from '../../store/useDataStore';
 import { cn } from '../../lib/utils';
+import { logOut } from '../../lib/firebase';
+import { Modal } from '../ui/Modal';
 
 export function Sidebar() {
   const { sidebarOpen, toggleSidebar, activeView, setActiveView, activeNoteId, setActiveNoteId, theme, toggleTheme } = useAppStore();
@@ -28,14 +31,23 @@ export function Sidebar() {
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [editingNoteTitle, setEditingNoteTitle] = useState('');
 
+  const [isAddFolderModalOpen, setIsAddFolderModalOpen] = useState(false);
+  const [newFolderName, setNewFolderName] = useState('');
+
+  const [folderToDelete, setFolderToDelete] = useState<string | null>(null);
+  const [noteToDelete, setNoteToDelete] = useState<string | null>(null);
+
   const navItems = [
     { id: 'kanban', label: 'Kanban', icon: KanbanSquare },
     { id: 'tasks', label: 'Görevlerim', icon: CheckSquare },
   ] as const;
 
   const handleAddFolder = () => {
-    const name = window.prompt('Yeni klasör adı:');
-    if (name) addFolder(name);
+    if (newFolderName.trim()) {
+      addFolder(newFolderName.trim());
+      setNewFolderName('');
+      setIsAddFolderModalOpen(false);
+    }
   };
 
   const handleEditFolderStart = (e: React.MouseEvent, id: string, currentName: string) => {
@@ -53,14 +65,19 @@ export function Sidebar() {
 
   const handleDeleteFolder = (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
-    if (window.confirm('Bu klasörü silmek istediğinize emin misiniz? İçindeki notlar "Klasörsüz" olarak kalacaktır.')) {
-      deleteFolder(id);
+    setFolderToDelete(id);
+  };
+
+  const confirmDeleteFolder = () => {
+    if (folderToDelete) {
+      deleteFolder(folderToDelete);
+      setFolderToDelete(null);
     }
   };
 
-  const handleAddNote = (folderId: string | null) => {
-    const newNoteId = addNote(folderId);
-    setActiveNoteId(newNoteId);
+  const handleAddNote = async (folderId: string | null) => {
+    const newNoteId = await addNote(folderId);
+    if (newNoteId) setActiveNoteId(newNoteId);
   };
 
   const handleEditNoteStart = (e: React.MouseEvent, id: string, currentTitle: string) => {
@@ -78,9 +95,14 @@ export function Sidebar() {
 
   const handleDeleteNote = (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
-    if (window.confirm('Bu notu silmek istediğinize emin misiniz?')) {
-      deleteNote(id);
-      if (activeNoteId === id) setActiveNoteId(null);
+    setNoteToDelete(id);
+  };
+
+  const confirmDeleteNote = () => {
+    if (noteToDelete) {
+      deleteNote(noteToDelete);
+      if (activeNoteId === noteToDelete) setActiveNoteId(null);
+      setNoteToDelete(null);
     }
   };
 
@@ -95,9 +117,9 @@ export function Sidebar() {
       <div className="p-4 flex items-center justify-between">
         <div className="flex items-center gap-2 font-medium text-sm text-gray-900 dark:text-gray-100">
           <div className="w-6 h-6 rounded bg-gray-900 dark:bg-white text-white dark:text-gray-900 flex items-center justify-center text-xs font-bold">
-            B
+            M
           </div>
-          <span>BlockNote</span>
+          <span>MetaNote</span>
         </div>
       </div>
 
@@ -137,7 +159,7 @@ export function Sidebar() {
 
         <div className="mt-6 text-xs font-medium text-gray-400 dark:text-gray-500 px-2 py-2 uppercase tracking-wider flex items-center justify-between group">
           <span>Klasörler</span>
-          <button onClick={handleAddFolder} className="opacity-0 group-hover:opacity-100 transition-opacity hover:text-gray-900 dark:hover:text-gray-100">
+          <button onClick={() => setIsAddFolderModalOpen(true)} className="opacity-0 group-hover:opacity-100 transition-opacity hover:text-gray-900 dark:hover:text-gray-100">
             <PlusCircle className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -295,9 +317,12 @@ export function Sidebar() {
 
       {/* Footer */}
       <div className="p-3 mt-auto border-t border-black/5 dark:border-white/5 flex items-center gap-1">
-        <button className="flex-1 flex items-center gap-2 px-2 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:bg-black/5 dark:hover:bg-white/5 rounded-md transition-colors">
-          <Settings className="w-4 h-4" />
-          <span>Ayarlar</span>
+        <button 
+          onClick={logOut}
+          className="flex-1 flex items-center gap-2 px-2 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:bg-black/5 dark:hover:bg-white/5 rounded-md transition-colors"
+        >
+          <LogOut className="w-4 h-4" />
+          <span>Çıkış Yap</span>
         </button>
         <button 
           onClick={toggleTheme}
@@ -315,6 +340,94 @@ export function Sidebar() {
       >
         {sidebarOpen ? <ChevronLeft className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
       </button>
+
+      {/* Modals */}
+      <Modal
+        isOpen={isAddFolderModalOpen}
+        onClose={() => setIsAddFolderModalOpen(false)}
+        title="Yeni Klasör"
+      >
+        <div className="flex flex-col gap-4">
+          <input
+            type="text"
+            value={newFolderName}
+            onChange={(e) => setNewFolderName(e.target.value)}
+            placeholder="Klasör adı"
+            className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 dark:focus:ring-gray-100 text-gray-900 dark:text-gray-100"
+            autoFocus
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') handleAddFolder();
+            }}
+          />
+          <div className="flex justify-end gap-2">
+            <button
+              onClick={() => setIsAddFolderModalOpen(false)}
+              className="px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
+            >
+              İptal
+            </button>
+            <button
+              onClick={handleAddFolder}
+              disabled={!newFolderName.trim()}
+              className="px-4 py-2 text-sm font-medium bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-lg hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Oluştur
+            </button>
+          </div>
+        </div>
+      </Modal>
+
+      <Modal
+        isOpen={!!folderToDelete}
+        onClose={() => setFolderToDelete(null)}
+        title="Klasörü Sil"
+      >
+        <div className="flex flex-col gap-4">
+          <p className="text-gray-600 dark:text-gray-400 text-sm">
+            Bu klasörü silmek istediğinize emin misiniz? İçindeki notlar "Klasörsüz" olarak kalacaktır.
+          </p>
+          <div className="flex justify-end gap-2">
+            <button
+              onClick={() => setFolderToDelete(null)}
+              className="px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
+            >
+              İptal
+            </button>
+            <button
+              onClick={confirmDeleteFolder}
+              className="px-4 py-2 text-sm font-medium bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+            >
+              Sil
+            </button>
+          </div>
+        </div>
+      </Modal>
+
+      <Modal
+        isOpen={!!noteToDelete}
+        onClose={() => setNoteToDelete(null)}
+        title="Notu Sil"
+      >
+        <div className="flex flex-col gap-4">
+          <p className="text-gray-600 dark:text-gray-400 text-sm">
+            Bu notu silmek istediğinize emin misiniz? Bu işlem geri alınamaz.
+          </p>
+          <div className="flex justify-end gap-2">
+            <button
+              onClick={() => setNoteToDelete(null)}
+              className="px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
+            >
+              İptal
+            </button>
+            <button
+              onClick={confirmDeleteNote}
+              className="px-4 py-2 text-sm font-medium bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+            >
+              Sil
+            </button>
+          </div>
+        </div>
+      </Modal>
     </aside>
   );
 }
